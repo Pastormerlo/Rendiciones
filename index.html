@@ -401,6 +401,44 @@
             flex: 1; padding: 15px; font-size: 15px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;
         }
 
+        /* ---------- MEJORAS DE INTERFAZ (solo pantalla) ---------- */
+        :root { --fuente-ui: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .no-print *, #camModal *, #cropModal *, .toast { font-family: var(--fuente-ui) !important; }
+        .no-print h2 { letter-spacing: 0.2px; }
+        .pill { white-space: nowrap; padding: 12px 10px; }
+        .acciones-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+        .link-sec, .btn-reset {
+            background: #ffffff; color: #002f6c; border: 1px solid #c9d1d9; border-radius: 8px;
+            padding: 10px 8px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: none;
+        }
+        .link-sec:active { background: #eef3f9; }
+        .btn-reset { grid-column: 1 / -1; color: #b02a37; border-color: #e6bcc1; }
+        .btn-reset:active { background: #fdf0f1; }
+        .barra-fija {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #ffffff;
+            border-top: 1px solid #d5dbe1; box-shadow: 0 -3px 12px rgba(0,0,0,0.12);
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        }
+        .barra-fija-int { max-width: 850px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .bf-info { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+        #cant-lbl { font-size: 12px; color: #5b6670; }
+        #tot-lbl { font-size: 19px; font-weight: 700; color: #002f6c; }
+        .barra-fija .btn-primary { white-space: nowrap; padding: 13px 18px; font-size: 14px; }
+        .toast {
+            position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 12px); z-index: 60;
+            background: #1e7e34; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        body { padding-bottom: 96px; }
+        @media screen and (max-width: 600px) {
+            body { padding-bottom: 96px; }
+            #campos-ticket { grid-template-columns: 1fr 1fr; gap: 10px; }
+            #campos-ticket > div { min-width: 0; }
+            #campos-ticket > div:nth-child(3), #campos-ticket > div:nth-child(4) { grid-column: 1 / -1; }
+        }
+        @media print { .barra-fija, .toast { display: none !important; } }
+
         @page { size: A4 portrait; margin: 0; }
 
         @media print {
@@ -476,7 +514,7 @@
         <!-- PASTILLAS -->
         <div class="tabs">
             <button type="button" id="pill-carga" class="pill" onclick="cambiarTab('carga')">🧾 Cargar tickets</button>
-            <button type="button" id="pill-vista" class="pill" onclick="cambiarTab('vista')">📄 Ir viendo rendición</button>
+            <button type="button" id="pill-vista" class="pill" onclick="cambiarTab('vista')">📄 Ver rendición</button>
         </div>
 
         <!-- PASTILLA 1: CARGA DE TICKETS -->
@@ -541,15 +579,17 @@
         </div><!-- /tab-carga -->
 
         <div id="barra-acciones" class="tab-hidden">
-        <div class="action-bar-mobile" style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-            <button onclick="cerrarYReiniciar()" class="btn-reset">🗑️ Reiniciar Rendición</button>
-            <span id="cant-lbl" style="font-size: 14px; font-weight: bold; color: #002f6c;">0 comprobantes cargados</span>
-            <button onclick="window.print()" class="btn-primary">🖨 Generar PDF / Imprimir</button>
-        </div>
-        <div class="action-bar-mobile" style="margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn-secondary" onclick="exportarCopia()">💾 Exportar copia de seguridad</button>
-            <button type="button" class="btn-secondary" onclick="document.getElementById('input-importar').click()">📥 Importar copia</button>
+        <div class="acciones-sec">
+            <button type="button" class="link-sec" onclick="exportarCopia()" title="Guarda un archivo con la rendición y sus fotos">💾 Exportar copia</button>
+            <button type="button" class="link-sec" onclick="document.getElementById('input-importar').click()" title="Restaura una copia guardada">📥 Importar copia</button>
+            <button type="button" onclick="cerrarYReiniciar()" class="btn-reset">🗑️ Reiniciar rendición</button>
             <input type="file" id="input-importar" accept=".json,application/json" style="display:none" onchange="importarCopia(this)">
+        </div>
+        <div class="barra-fija">
+            <div class="barra-fija-int">
+                <div class="bf-info"><span id="cant-lbl">0 comprobantes</span><span id="tot-lbl">$ 0,00</span></div>
+                <button type="button" onclick="window.print()" class="btn-primary">🖨 Generar PDF</button>
+            </div>
         </div>
         </div>
     </div>
@@ -563,6 +603,8 @@
             <button type="button" onclick="cerrarCamara()" style="background:#dc3545; color:white;">Cancelar</button>
         </div>
     </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <div id="cropModal">
         <div class="crop-container">
@@ -1022,6 +1064,13 @@
         }
         window.addEventListener('resize', ajustarVista);
 
+        let timerToast = null;
+        function mostrarToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
         let tabActiva = null; // null = todo cerrado | 'carga' | 'vista'
 
         function cambiarTab(tab) {
@@ -1071,6 +1120,7 @@
                 render();
                 guardar();
                 cambiarTipoCarga('ticket'); // vuelve solo a "Ticket" después de adjuntar
+                mostrarToast('✓ Foto adjuntada');
                 return;
             }
 
@@ -1098,6 +1148,7 @@
 
             render();
             guardar();
+            mostrarToast('✓ Ticket agregado');
         }
 
         function eliminarTicket(index) {
@@ -1197,7 +1248,8 @@
 
             // Filtrar solo comprobantes contables para resumen
             const comprobantes = tickets.filter(t => t.tipo === 'ticket');
-            document.getElementById('cant-lbl').textContent = `${tickets.length} elementos adjuntos (${comprobantes.length} comprobantes)`;
+            { const n = comprobantes.length, extra = tickets.length - n;
+              document.getElementById('cant-lbl').textContent = `${n} comprobante${n === 1 ? '' : 's'}` + (extra ? ` · ${extra} adjunto${extra === 1 ? '' : 's'}` : ''); }
 
             // HOJA 1: CARÁTULA (Agrupar por Cuenta / Categoría)
             const resumenCat = {};
@@ -1237,6 +1289,7 @@
             document.getElementById('lbl-sum-subtotales').textContent = `$ ${totalFinal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             document.getElementById('lbl-total-final').textContent = `$ ${totalFinal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             document.getElementById('lbl-letras').textContent = numeroALetras(totalFinal);
+            document.getElementById('tot-lbl').textContent = document.getElementById('lbl-total-final').textContent;
 
             // HOJA 2+: DETALLE INDIVIDUAL DE COMPROBANTES (18 filas por hoja, se repite si hace falta)
             const contDetalle = document.getElementById('hojas-detalle-container');
