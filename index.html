@@ -1295,6 +1295,9 @@
             const contDetalle = document.getElementById('hojas-detalle-container');
             contDetalle.innerHTML = '';
             const FILAS_POR_HOJA = 18;
+            // Filas vacías que se dejan después del último total (para anotar a mano).
+            // Para VOLVER al comportamiento anterior (completar siempre hasta 18 filas), poner: null
+            const FILAS_VACIAS_DETALLE = 3;
             // Filas del detalle: tickets agrupados por categoría + fila de TOTAL al final de cada grupo
             const filasDet = [];
             let nOrden = 0;
@@ -1311,7 +1314,11 @@
 
             for (let h = 0; h < totalHojasDet; h++) {
                 let filasHTML = '';
-                for (let i = 0; i < FILAS_POR_HOJA; i++) {
+                const reales = Math.min(FILAS_POR_HOJA, filasDet.length - h * FILAS_POR_HOJA);
+                const filasEnHoja = (h === totalHojasDet - 1 && FILAS_VACIAS_DETALLE !== null)
+                    ? Math.min(FILAS_POR_HOJA, Math.max(reales, 0) + FILAS_VACIAS_DETALLE)
+                    : FILAS_POR_HOJA;
+                for (let i = 0; i < filasEnHoja; i++) {
                     const f = filasDet[h * FILAS_POR_HOJA + i];
                     if (f && f.tipo === 'ticket') {
                         const t = f.t;
