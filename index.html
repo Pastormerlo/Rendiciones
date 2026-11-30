@@ -439,6 +439,96 @@
         }
         @media print { .barra-fija, .toast { display: none !important; } }
 
+        /* ---------- NUEVAS FUNCIONES: menú de ticket, visor de foto, edición, compartir PDF, modo oscuro ---------- */
+        .fila-tocable { cursor: pointer; }
+        .fila-tocable:hover td { background: #eef3f9; }
+        .importe-fmt { font-size: 12px; color: #1e7e34; font-weight: 600; margin-top: 3px; }
+        .importe-fmt:empty { display: none; }
+        .aviso-edicion {
+            display: none; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px 0;
+            padding: 10px 12px; border-radius: 8px; background: #fff4e0; border: 1px solid #f0c27a; color: #6b4400; font-size: 13px;
+        }
+        .aviso-edicion button { background: #ffffff; color: #6b4400; border: 1px solid #d9a653; border-radius: 6px; padding: 7px 10px; font-weight: 600; font-size: 12px; cursor: pointer; }
+        .bf-botones { display: flex; gap: 8px; align-items: center; }
+        .btn-share {
+            background: #ffffff; color: #002f6c; border: 2px solid #002f6c; border-radius: 6px; padding: 11px 12px;
+            font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+        }
+        .barra-fija .btn-primary { padding: 13px 14px; }
+        #accionesTicket, #visorModal, #pdfOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+        #accionesTicket { background: rgba(0,0,0,0.55); z-index: 9000; align-items: flex-end; justify-content: center; }
+        .acc-hoja { background: #ffffff; width: 100%; max-width: 520px; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,0.3); }
+        .acc-hoja .acc-titulo { font-size: 14px; color: #333; margin-bottom: 12px; line-height: 1.4; text-align: center; }
+        .acc-hoja button { display: block; width: 100%; padding: 14px; margin-top: 8px; border-radius: 10px; border: 1.5px solid #c9d1d9; background: #f6f8fa; color: #002f6c; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .acc-hoja button.acc-peligro { color: #b02a37; border-color: #e6bcc1; background: #fff; }
+        .acc-hoja button.acc-cerrar { background: transparent; border: none; color: #5b6670; font-weight: 600; }
+        #visorModal { background: rgba(0,0,0,0.92); z-index: 9500; align-items: center; justify-content: center; touch-action: pinch-zoom pan-x pan-y; }
+        #visorModal img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        #visorModal .visor-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.9); color: #000; font-size: 20px; font-weight: 700; cursor: pointer; }
+        #pdfOverlay { background: rgba(10,20,40,0.88); z-index: 9600; align-items: center; justify-content: center; padding: 20px; }
+        .pdf-caja { background: #ffffff; border-radius: 14px; padding: 22px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,0.4); }
+        .pdf-caja .pdf-msg { font-size: 16px; font-weight: 700; color: #002f6c; margin-bottom: 4px; }
+        .pdf-caja .pdf-sub { font-size: 13px; color: #5b6670; margin-bottom: 6px; }
+        .pdf-caja button { display: block; width: 100%; margin-top: 10px; padding: 14px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .pdf-caja .pdf-compartir { background: #28a745; color: #fff; }
+        .pdf-caja .pdf-descargar { background: #ffffff; color: #002f6c; border: 1.5px solid #002f6c; }
+        .pdf-caja .pdf-cerrar { background: transparent; color: #5b6670; font-weight: 600; }
+        .pdf-caja .pdf-giro { width: 34px; height: 34px; border: 4px solid #d5dbe1; border-top-color: #002f6c; border-radius: 50%; margin: 6px auto 12px; animation: pdfgira 0.9s linear infinite; }
+        @keyframes pdfgira { to { transform: rotate(360deg); } }
+
+        /* Mientras se genera el PDF compartible: las hojas se arman igual que al imprimir */
+        body.capturando { background: #ffffff !important; padding: 0 !important; }
+        body.capturando .no-print { display: none !important; }
+        body.capturando #tab-vista, body.capturando #tab-vista.tab-hidden { display: block !important; }
+        body.capturando .page-wrapper { overflow: visible !important; }
+        body.capturando .page { zoom: 1 !important; box-shadow: none; margin: 0; width: 210mm; height: 297mm; padding: 10mm 12mm; }
+
+        /* MODO OSCURO (solo pantalla; la hoja A4 y el PDF siguen blancos) */
+        @media screen and (prefers-color-scheme: dark) {
+            body { background: #12161b; }
+            .no-print { background: #1c222a; color: #e6eaee; box-shadow: 0 4px 12px rgba(0,0,0,0.55); color-scheme: dark; }
+            .no-print h2 { color: #9ec0ff; }
+            .no-print h3 { color: #d7dde3; border-bottom-color: #4f7fd1; }
+            .no-print label { color: #aeb8c2; }
+            .no-print input, .no-print select { background: #252d37; color: #e6eaee; border-color: #3b4652; }
+            .no-print input::placeholder { color: #7d8893; }
+            .no-print input:focus, .no-print select:focus { background: #2b3541; border-color: #6a9bff; }
+            .pill { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+            .pill.active { background: #2f5fb8; color: #ffffff; border-color: #2f5fb8; }
+            .seg { background: #252d37; color: #c3ccd5; border-color: #3b4652; }
+            .seg.active { background: #22385c; color: #bcd3ff; border-color: #6a9bff; }
+            .resumen-fijo { background: #232b35; border-color: #3a4654; color: #d3dae1; }
+            .resumen-fijo b { color: #9ec0ff; }
+            .img-selector-box { background: #232b35; border-color: #3a4654; }
+            .foto-botones button { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+            .foto-botones button:active { background: #22385c; }
+            .preview-box { background: #1e3326; border-color: #3f7a50; }
+            .preview-box span { color: #8fd3a0; }
+            .aviso-foto, .aviso-edicion { background: #3a2e14; border-color: #7a5d1f; color: #f1d9a0; }
+            .aviso-edicion button { background: #2a2210; color: #f1d9a0; border-color: #7a5d1f; }
+            .link-sec { background: #1c222a; color: #9ec0ff; border-color: #3b4652; }
+            .link-sec:active { background: #22385c; }
+            .btn-reset { background: #1c222a; color: #ff8f99; border-color: #6d3a40; }
+            .btn-primary { background: #2f5fb8; }
+            .btn-share { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+            .barra-fija { background: #1c222a; border-top-color: #3a4654; box-shadow: 0 -3px 12px rgba(0,0,0,0.5); }
+            #cant-lbl { color: #9aa6b2; }
+            #tot-lbl { color: #9ec0ff; }
+            .importe-fmt { color: #6fd08a; }
+            .acc-hoja { background: #1c222a; }
+            .acc-hoja .acc-titulo { color: #d3dae1; }
+            .acc-hoja button { background: #252d37; color: #9ec0ff; border-color: #3b4652; }
+            .acc-hoja button.acc-peligro { background: #1c222a; color: #ff8f99; border-color: #6d3a40; }
+            .acc-hoja button.acc-cerrar { background: transparent; color: #9aa6b2; }
+            .pdf-caja { background: #1c222a; }
+            .pdf-caja .pdf-msg { color: #9ec0ff; }
+            .pdf-caja .pdf-sub { color: #9aa6b2; }
+            .pdf-caja .pdf-descargar { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+            .pdf-caja .pdf-giro { border-color: #3a4654; border-top-color: #9ec0ff; }
+            .fila-tocable:hover td { background: #dfe8f3; }
+        }
+        @media print { #accionesTicket, #visorModal, #pdfOverlay { display: none !important; } }
+
         @page { size: A4 portrait; margin: 0; }
 
         @media print {
@@ -522,10 +612,12 @@
 
         <h3>Cargar Ticket / Comprobante de Gasto</h3>
 
-        <div class="seg-tipo">
+        <div class="seg-tipo" id="seg-tipo">
             <button type="button" id="seg-ticket" class="seg active" onclick="cambiarTipoCarga('ticket')">🧾 Ticket / comprobante</button>
             <button type="button" id="seg-aut" class="seg" onclick="cambiarTipoCarga('aut')">📎 Solo foto (autorización / mail)</button>
         </div>
+
+        <div id="aviso-edicion" class="aviso-edicion"><span>✏️ Editando el comprobante N° <b id="edit-num"></b></span><button type="button" onclick="cancelarEdicion()">Cancelar edición</button></div>
 
         <form id="form-ticket" onsubmit="agregarTicket(event)">
             <div id="campos-ticket" class="grid-4">
@@ -543,7 +635,8 @@
                 </div>
                 <div>
                     <label>Importe ($)</label>
-                    <input type="number" step="0.01" id="tick-importe" placeholder="0.00" required>
+                    <input type="text" inputmode="decimal" autocomplete="off" id="tick-importe" placeholder="0,00" oninput="actualizarImporteFmt()" required>
+                    <div id="importe-fmt" class="importe-fmt"></div>
                 </div>
             </div>
 
@@ -588,7 +681,7 @@
         <div class="barra-fija">
             <div class="barra-fija-int">
                 <div class="bf-info"><span id="cant-lbl">0 comprobantes</span><span id="tot-lbl">$ 0,00</span></div>
-                <button type="button" onclick="window.print()" class="btn-primary">🖨 Generar PDF</button>
+                <div class="bf-botones"><button type="button" class="btn-share" onclick="compartirPDF()">📤 Compartir</button><button type="button" onclick="window.print()" class="btn-primary">🖨 PDF</button></div>
             </div>
         </div>
         </div>
@@ -601,6 +694,38 @@
         <div class="cam-barra">
             <button type="button" onclick="tomarFotoCamara()" style="background:#28a745; color:white;">📸 Tomar foto</button>
             <button type="button" onclick="cerrarCamara()" style="background:#dc3545; color:white;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="accionesTicket" onclick="if (event.target === this) cerrarAcciones()">
+        <div class="acc-hoja">
+            <div class="acc-titulo" id="acc-titulo"></div>
+            <button type="button" id="acc-foto" onclick="accionVerFoto()">📷 Ver foto</button>
+            <button type="button" onclick="accionEditar()">✏️ Editar</button>
+            <button type="button" class="acc-peligro" onclick="accionEliminar()">🗑️ Eliminar</button>
+            <button type="button" class="acc-cerrar" onclick="cerrarAcciones()">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="visorModal" onclick="cerrarVisor()">
+        <img id="visorImg" src="" alt="Foto del comprobante">
+        <button type="button" class="visor-x" onclick="cerrarVisor()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="pdfOverlay">
+        <div class="pdf-caja">
+            <div id="pdf-trabajando">
+                <div class="pdf-giro"></div>
+                <div class="pdf-msg" id="pdf-progreso">Generando PDF…</div>
+                <div class="pdf-sub">Puede tardar unos segundos</div>
+            </div>
+            <div id="pdf-listo" style="display:none;">
+                <div class="pdf-msg">✓ PDF listo</div>
+                <div class="pdf-sub" id="pdf-info"></div>
+                <button type="button" class="pdf-compartir" onclick="compartirArchivoPDF()">📤 Compartir (WhatsApp, mail…)</button>
+                <button type="button" class="pdf-descargar" onclick="descargarArchivoPDF()">⬇️ Descargar</button>
+                <button type="button" class="pdf-cerrar" onclick="cerrarPdfOverlay()">Cerrar</button>
+            </div>
         </div>
     </div>
 
@@ -1127,8 +1252,28 @@
             const fecha = document.getElementById('tick-fecha').value;
             const comp = document.getElementById('tick-comprobante').value;
             const cat = document.getElementById('tick-categoria').value;
-            const imp = parseFloat(document.getElementById('tick-importe').value) || 0;
+            const imp = parseImporte(document.getElementById('tick-importe').value);
             const det = document.getElementById('tick-detalle').value;
+            if (imp === null) { alert('Revisá el importe: usá solo números (ej: 1500,50).'); return; }
+
+            // Aviso si el N° de comprobante ya está cargado
+            const rep = indiceComprobanteRepetido(comp, editIndex);
+            if (rep >= 0) {
+                const r = tickets[rep];
+                if (!confirm(`El comprobante N° ${r.comprobante} ya está cargado (${r.detalle} - $ ${(Number(r.importe) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}).\n\n¿Cargarlo igual?`)) return;
+            }
+
+            if (editIndex !== null && tickets[editIndex]) {
+                tickets[editIndex] = Object.assign({}, tickets[editIndex], {
+                    fecha: fecha, comprobante: comp, categoria: cat, importe: imp, detalle: det, foto: tempBase64.tick
+                });
+                terminarEdicion();
+                render();
+                guardar();
+                if (tabActiva !== 'vista') cambiarTab('vista');
+                mostrarToast('✓ Cambios guardados');
+                return;
+            }
 
             tickets.push({
                 tipo: 'ticket',
@@ -1144,11 +1289,212 @@
             document.getElementById('tick-comprobante').value = '';
             document.getElementById('tick-importe').value = '';
             document.getElementById('tick-detalle').value = '';
+            actualizarImporteFmt();
             cancelarFoto('tick');
 
             render();
             guardar();
             mostrarToast('✓ Ticket agregado');
+        }
+
+        // ---------- IMPORTE: teclado numérico + vista con puntos de miles ----------
+        // Acepta 1500,50 / 1500.50 / 1.500,50 / 1,500.50 / 2.000 (miles). Con un solo separador y 3 dígitos después, es separador de miles.
+        function parseImporte(txt) {
+            let s = String(txt || '').replace(/[\s$]/g, '');
+            if (!s || !/^[0-9.,]+$/.test(s)) return null;
+            const iComa = s.lastIndexOf(','), iPunto = s.lastIndexOf('.');
+            let ent, dec = '';
+            if (iComa >= 0 && iPunto >= 0) {                 // trae los dos: el último es el decimal
+                const iDec = Math.max(iComa, iPunto);
+                ent = s.slice(0, iDec); dec = s.slice(iDec + 1);
+            } else if (iComa >= 0 || iPunto >= 0) {          // un solo tipo de separador
+                const sep = iComa >= 0 ? ',' : '.';
+                const partes = s.split(sep);
+                const ult = partes[partes.length - 1];
+                const miles = partes.length > 2 || (ult.length === 3 && partes[0] !== '0' && partes[0] !== '');
+                if (miles) { ent = s; }                       // 2.000 / 1.234.567 = miles (el importe no lleva 3 decimales)
+                else { ent = partes.slice(0, -1).join(''); dec = ult; }
+            } else { ent = s; }
+            ent = ent.replace(/[.,]/g, '');
+            if (!/^[0-9]*$/.test(dec) || (ent === '' && dec === '')) return null;
+            const n = parseFloat((ent || '0') + (dec ? '.' + dec : ''));
+            return isFinite(n) ? Math.round(n * 100) / 100 : null;
+        }
+        function actualizarImporteFmt() {
+            const el = document.getElementById('importe-fmt');
+            const v = document.getElementById('tick-importe').value;
+            const n = parseImporte(v);
+            el.textContent = (v.trim() && n === null) ? '⚠️ Revisá el importe' : (n === null ? '' : '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+
+        // ---------- COMPROBANTE REPETIDO ----------
+        function indiceComprobanteRepetido(comp, ignorar) {
+            const k = String(comp).trim().toLowerCase();
+            return tickets.findIndex((t, i) => i !== ignorar && t.tipo === 'ticket' && String(t.comprobante).trim().toLowerCase() === k);
+        }
+
+        // ---------- MENÚ DE TICKET (tocar una fila), VISOR DE FOTO ----------
+        let accionIdx = null;
+        function abrirAccionesTicket(i) {
+            const t = tickets[i];
+            if (!t || t.tipo !== 'ticket') return;
+            accionIdx = i;
+            document.getElementById('acc-titulo').innerHTML = `<b>N° ${esc(t.comprobante)}</b> · ${esc(t.categoria)}<br>${esc(t.detalle)} · $ ${(Number(t.importe) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('acc-foto').style.display = t.foto ? 'block' : 'none';
+            document.getElementById('accionesTicket').style.display = 'flex';
+        }
+        function cerrarAcciones() { document.getElementById('accionesTicket').style.display = 'none'; }
+        function accionVerFoto() { const i = accionIdx; cerrarAcciones(); verFoto(i); }
+        function accionEditar() { const i = accionIdx; cerrarAcciones(); editarTicket(i); }
+        function accionEliminar() { const i = accionIdx; cerrarAcciones(); eliminarTicket(i); }
+        function verFoto(i) {
+            const t = tickets[i];
+            if (!t || !t.foto) return;
+            document.getElementById('visorImg').src = t.foto;
+            document.getElementById('visorModal').style.display = 'flex';
+        }
+        function cerrarVisor() {
+            document.getElementById('visorModal').style.display = 'none';
+            document.getElementById('visorImg').src = '';
+        }
+
+        // ---------- EDITAR UN TICKET YA CARGADO ----------
+        let editIndex = null;
+        function editarTicket(i) {
+            const t = tickets[i];
+            if (!t || t.tipo !== 'ticket') return;
+            if (tabActiva !== 'carga') cambiarTab('carga');
+            cambiarTipoCarga('ticket');
+            const sel = document.getElementById('tick-categoria');
+            if (![...sel.options].some(o => o.value === String(t.categoria))) {
+                const o = document.createElement('option'); o.value = o.textContent = String(t.categoria); sel.appendChild(o);
+            }
+            document.getElementById('tick-fecha').value = t.fecha || '';
+            document.getElementById('tick-comprobante').value = t.comprobante || '';
+            sel.value = String(t.categoria);
+            document.getElementById('tick-importe').value = String(Number(t.importe) || 0).replace('.', ',');
+            document.getElementById('tick-detalle').value = t.detalle || '';
+            tempBase64.tick = t.foto || null;
+            if (t.foto) {
+                document.getElementById('img-prev-tick').src = t.foto;
+                document.getElementById('preview-tick').style.display = 'flex';
+            } else {
+                document.getElementById('preview-tick').style.display = 'none';
+            }
+            editIndex = i;
+            document.getElementById('seg-tipo').style.display = 'none';
+            document.getElementById('edit-num').textContent = t.comprobante;
+            document.getElementById('aviso-edicion').style.display = 'flex';
+            const btn = document.getElementById('btn-agregar');
+            btn.textContent = '💾 Guardar cambios';
+            actualizarImporteFmt();
+            document.getElementById('aviso-edicion').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function terminarEdicion() {
+            editIndex = null;
+            document.getElementById('aviso-edicion').style.display = 'none';
+            document.getElementById('seg-tipo').style.display = '';
+            document.getElementById('tick-comprobante').value = '';
+            document.getElementById('tick-importe').value = '';
+            document.getElementById('tick-detalle').value = '';
+            actualizarImporteFmt();
+            cancelarFoto('tick');
+            cambiarTipoCarga('ticket');
+        }
+        function cancelarEdicion(silencioso) {
+            if (editIndex === null) return;
+            terminarEdicion();
+            if (!silencioso && tabActiva !== 'vista') cambiarTab('vista');
+        }
+
+        // ---------- COMPARTIR PDF (genera un PDF de las hojas y abre "Compartir" del celular) ----------
+        const LIBS_PDF = [
+            { local: 'vendor/html2canvas.min.js', cdn: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', ok: () => window.html2canvas },
+            { local: 'vendor/jspdf.umd.min.js', cdn: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', ok: () => window.jspdf }
+        ];
+        function cargarScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('no se pudo cargar ' + src));
+                document.head.appendChild(s);
+            });
+        }
+        async function cargarLibsPdf() {
+            for (const l of LIBS_PDF) {
+                if (l.ok()) continue;
+                try { await cargarScript(l.local); } catch (e) { /* se prueba la copia en línea */ }
+                if (!l.ok()) await cargarScript(l.cdn);
+            }
+        }
+        let archivoPDF = null;
+        function mostrarPdfOverlay(listo) {
+            document.getElementById('pdfOverlay').style.display = 'flex';
+            document.getElementById('pdf-trabajando').style.display = listo ? 'none' : 'block';
+            document.getElementById('pdf-listo').style.display = listo ? 'block' : 'none';
+        }
+        function cerrarPdfOverlay() { document.getElementById('pdfOverlay').style.display = 'none'; archivoPDF = null; }
+        const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+        async function compartirPDF() {
+            if (document.body.classList.contains('capturando')) return;
+            if (!tickets.length) { alert('Todavía no hay comprobantes cargados.'); return; }
+            archivoPDF = null;
+            document.getElementById('pdf-progreso').textContent = 'Generando PDF…';
+            mostrarPdfOverlay(false);
+            const vista = document.getElementById('tab-vista');
+            const estabaOculta = vista.classList.contains('tab-hidden');
+            try {
+                await cargarLibsPdf();
+                document.body.classList.add('capturando');
+                vista.classList.remove('tab-hidden');
+                document.documentElement.style.setProperty('--escala', '1');
+                await pausa(120);
+                const paginas = [...vista.querySelectorAll('.page')];
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+                for (let i = 0; i < paginas.length; i++) {
+                    document.getElementById('pdf-progreso').textContent = `Generando PDF… hoja ${i + 1} de ${paginas.length}`;
+                    await pausa(30);
+                    const canvas = await window.html2canvas(paginas[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1200, windowHeight: 1700 });
+                    if (i > 0) pdf.addPage('a4', 'portrait');
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                    canvas.width = canvas.height = 0;
+                }
+                const blob = pdf.output('blob');
+                const fecha = document.getElementById('inp-fecha').value || fechaHoyLocal();
+                archivoPDF = new File([blob], `Rendicion_Fondo_Fijo_${fecha}.pdf`, { type: 'application/pdf' });
+                document.getElementById('pdf-info').textContent = `${paginas.length} hoja${paginas.length === 1 ? '' : 's'} · ${(blob.size / 1048576).toFixed(1)} MB`;
+                mostrarPdfOverlay(true);
+            } catch (e) {
+                console.error('Error al generar el PDF:', e);
+                cerrarPdfOverlay();
+                alert('No se pudo generar el PDF para compartir. Probá con "🖨 PDF" (imprimir / guardar como PDF).');
+            } finally {
+                document.body.classList.remove('capturando');
+                if (estabaOculta) vista.classList.add('tab-hidden');
+                ajustarVista();
+            }
+        }
+        async function compartirArchivoPDF() {
+            if (!archivoPDF) return;
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [archivoPDF] })) {
+                    await navigator.share({ files: [archivoPDF], title: 'Rendición de fondo fijo' });
+                } else {
+                    descargarArchivoPDF();
+                    mostrarToast('Este navegador no puede compartir: se descargó el PDF');
+                }
+            } catch (e) {
+                if (e && e.name !== 'AbortError') { console.warn('No se pudo compartir:', e); descargarArchivoPDF(); }
+            }
+        }
+        function descargarArchivoPDF() {
+            if (!archivoPDF) return;
+            const url = URL.createObjectURL(archivoPDF);
+            const a = document.createElement('a');
+            a.href = url; a.download = archivoPDF.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
         }
 
         function eliminarTicket(index) {
@@ -1158,6 +1504,7 @@
                 ? `¿Eliminar el comprobante N° ${t.comprobante} (${t.detalle} - $ ${(Number(t.importe) || 0).toFixed(2)})?`
                 : '¿Eliminar esta imagen adjunta?';
             if (!confirm(msg)) return;
+            if (editIndex !== null) { if (editIndex === index) terminarEdicion(); else if (index < editIndex) editIndex--; }
             tickets.splice(index, 1);
             render();
             guardar();
@@ -1323,11 +1670,11 @@
                     if (f && f.tipo === 'ticket') {
                         const t = f.t;
                         filasHTML += `
-                            <tr>
+                            <tr class="fila-tocable" onclick="abrirAccionesTicket(${tickets.indexOf(t)})">
                                 <td style="text-align:center;">${f.orden}</td>
                                 <td style="text-align:center;">${formatearFecha(t.fecha)}</td>
                                 <td style="text-align:center;">${esc(t.comprobante)}</td>
-                                <td style="text-align:center;">${esc(t.detalle)} <button class="btn-danger no-print" style="float:right;" onclick="eliminarTicket(${tickets.indexOf(t)})">X</button></td>
+                                <td style="text-align:center;">${esc(t.detalle)} <button class="btn-danger no-print" style="float:right;" onclick="event.stopPropagation(); eliminarTicket(${tickets.indexOf(t)})">X</button></td>
                                 <td class="excel-nd bg-gray-cell"></td>
                                 <td style="text-align:right;">${fmtMonto(Number(t.importe) || 0)}</td>
                             </tr>`;
@@ -1420,7 +1767,7 @@
                     const idxOriginal = tickets.indexOf(item);
                     gridHTML += `
                         <div class="ticket-item">
-                            <img src="${item.foto}" alt="Ticket">
+                            <img src="${item.foto}" alt="Ticket" style="cursor:zoom-in;" onclick="verFoto(${idxOriginal})">
                             <button class="btn-danger no-print" style="position: absolute; top: 5px; right: 5px;" onclick="eliminarTicket(${idxOriginal})">Eliminar</button>
                         </div>
                     `;
@@ -1624,6 +1971,7 @@
                 });
                 const fechaCopia = p.datos.fecha || '—';
                 if (!confirm('Se va a REEMPLAZAR la rendición actual (' + tickets.length + ' comprobantes) por la de la copia (' + nuevos.length + ' comprobantes, fecha ' + fechaCopia + '). ¿Continuar?')) return;
+                cancelarEdicion(true);
                 aplicarDatos(Object.assign({}, p.datos, { tickets: nuevos }), true);
                 const completos = CAMPOS_FIJOS.every(c => document.getElementById('inp-' + c).value.trim());
                 if (completos) { try { localStorage.setItem('dtv_encabezado_ok', '1'); } catch (e) {} }
@@ -1637,6 +1985,7 @@
 
         function cerrarYReiniciar() {
             if (confirm("¿Estás seguro de reiniciar la rendición? Se borrarán los comprobantes cargados. Los datos del encabezado se conservan y la fecha vuelve a hoy.")) {
+                cancelarEdicion(true);
                 tickets = [];
                 const hoy = fechaHoyLocal();
                 document.getElementById('inp-fecha').value = hoy;

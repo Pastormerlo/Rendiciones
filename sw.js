@@ -3,11 +3,12 @@
      o tarda más de 3 segundos, se usa la última copia guardada.
    - Íconos y librerías salen del caché (no cambian).
    - Si se modifican íconos o librerías, subir el número de VERSION para renovar el caché. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'rendiciones-' + VERSION;
 const ARCHIVOS = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/cropper.min.css', 'vendor/cropper.min.js',
+  'vendor/html2canvas.min.js', 'vendor/jspdf.umd.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 const ESPERA_RED_MS = 3000;
