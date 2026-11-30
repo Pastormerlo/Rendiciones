@@ -529,6 +529,49 @@
         }
         @media print { #accionesTicket, #visorModal, #pdfOverlay { display: none !important; } }
 
+        /* ---------- AYUDA / ACERCA DE ---------- */
+        .no-print { position: relative; }
+        .btn-ayuda {
+            position: absolute; top: 12px; right: 12px; z-index: 5; width: 36px; height: 36px; border-radius: 50%;
+            border: 2px solid #002f6c; background: #ffffff; color: #002f6c; font-size: 17px; font-weight: 800; cursor: pointer; line-height: 1; padding: 0;
+        }
+        .no-print h2 { padding: 0 40px; margin-bottom: 4px; }
+        .ver-linea { text-align: center; font-size: 11.5px; color: #6b7680; margin-bottom: 14px; }
+        @media screen and (max-width: 600px) { .no-print h2 { font-size: 18px; padding: 0 38px; } }
+        @media screen and (max-width: 380px) { .no-print h2 { font-size: 15.5px; padding: 0 36px; } }
+        #ayudaModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f3f6f9; z-index: 9400; flex-direction: column; }
+        #ayudaModal *, .btn-ayuda { font-family: var(--fuente-ui) !important; }
+        .ayuda-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #002f6c; color: #ffffff; }
+        .ayuda-barra b { font-size: 17px; }
+        .ayuda-barra button { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.92); color: #002f6c; font-size: 18px; font-weight: 800; cursor: pointer; }
+        .ayuda-cuerpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px 40px; width: 100%; max-width: 720px; margin: 0 auto; }
+        .ayuda-intro { font-size: 13.5px; color: #44505b; margin-bottom: 12px; line-height: 1.5; }
+        .ayuda-cuerpo details { background: #ffffff; border: 1px solid #d5dde5; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+        .ayuda-cuerpo summary { padding: 14px 14px; font-size: 15px; font-weight: 700; color: #002f6c; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .ayuda-cuerpo summary::-webkit-details-marker { display: none; }
+        .ayuda-cuerpo summary::after { content: '▾'; font-size: 14px; color: #6b7680; transition: transform .15s; }
+        .ayuda-cuerpo details[open] > summary::after { transform: rotate(180deg); }
+        .ayuda-cuerpo details[open] > summary { border-bottom: 1px solid #e6ecf1; }
+        .ayuda-cuerpo .ay-txt { padding: 10px 14px 14px; font-size: 14px; color: #2b343c; line-height: 1.55; }
+        .ayuda-cuerpo .ay-txt ul { padding-left: 18px; }
+        .ayuda-cuerpo .ay-txt li { margin-bottom: 7px; }
+        .ayuda-cuerpo .ay-txt b { color: #002f6c; }
+        .ayuda-cuerpo .ay-acerca { text-align: center; }
+        .ayuda-cuerpo .ay-acerca .ay-grande { font-size: 16px; font-weight: 800; color: #002f6c; margin-bottom: 4px; }
+        @media print { #ayudaModal { display: none !important; } }
+        @media screen and (prefers-color-scheme: dark) {
+            .btn-ayuda { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+            .ver-linea { color: #8f9ba6; }
+            #ayudaModal { background: #12161b; }
+            .ayuda-barra { background: #1a2b4d; }
+            .ayuda-intro { color: #aeb8c2; }
+            .ayuda-cuerpo details { background: #1c222a; border-color: #3a4654; }
+            .ayuda-cuerpo summary { color: #9ec0ff; }
+            .ayuda-cuerpo details[open] > summary { border-bottom-color: #2e3844; }
+            .ayuda-cuerpo .ay-txt { color: #d3dae1; }
+            .ayuda-cuerpo .ay-txt b, .ayuda-cuerpo .ay-acerca .ay-grande { color: #9ec0ff; }
+        }
+
         @page { size: A4 portrait; margin: 0; }
 
         @media print {
@@ -551,7 +594,9 @@
             <button onclick="instalarPWA()">Agregar a Pantalla Principal</button>
         </div>
 
+        <button type="button" class="btn-ayuda" onclick="abrirAyuda()" aria-label="Ayuda">?</button>
         <h2>Carga de Rendición - Directv</h2>
+        <div class="ver-linea" id="ver-linea"></div>
         
         <!-- DATOS FIJOS DEL ENCABEZADO (se cargan una sola vez) -->
         <div id="resumen-fijo" class="resumen-fijo tab-hidden">
@@ -694,6 +739,87 @@
         <div class="cam-barra">
             <button type="button" onclick="tomarFotoCamara()" style="background:#28a745; color:white;">📸 Tomar foto</button>
             <button type="button" onclick="cerrarCamara()" style="background:#dc3545; color:white;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="ayudaModal" role="dialog" aria-label="Ayuda">
+        <div class="ayuda-barra"><b>❓ Ayuda y modo de uso</b><button type="button" onclick="cerrarAyuda()" aria-label="Cerrar">✕</button></div>
+        <div class="ayuda-cuerpo">
+            <p class="ayuda-intro">Tocá cada tema para ver cómo se usa. Todo funciona también sin señal.</p>
+
+            <details open><summary>🚀 Primeros pasos</summary><div class="ay-txt"><ul>
+                <li>La primera vez completá el <b>encabezado</b> (Custodio, Solicitante, RE, CC, Dirección / Gerencia y Vehículo) y tocá <b>Guardar datos del encabezado</b>. Queda guardado: en las próximas rendiciones solo cambia la fecha. Para modificarlo, tocá <b>✏️ Editar</b>.</li>
+                <li>Elegí la <b>Fecha Rendición</b>.</li>
+                <li>Hay dos pastillas: <b>Cargar tickets</b> y <b>Ver rendición</b>. Tocá una para abrirla; si la tocás de nuevo, se cierra.</li>
+                <li>Todo se guarda solo en tu celular. Si cerrás la app no perdés lo cargado.</li>
+            </ul></div></details>
+
+            <details><summary>🧾 Cargar un ticket</summary><div class="ay-txt"><ul>
+                <li>En <b>Cargar tickets</b> dejá marcado <b>Ticket / comprobante</b>.</li>
+                <li>Completá Fecha, N° de comprobante, Categoría, Importe y Detalle. En el detalle va solo el detalle del gasto, sin repetir el concepto.</li>
+                <li><b>Importe:</b> podés escribir 1500,50 o 1500.50, o con miles: 1.500,50 (también 2.000 es dos mil). Debajo del campo ves cómo lo entendió la app.</li>
+                <li>Sacá o elegí la foto (mirá el tema <b>Fotos</b>) y tocá <b>+ Agregar Ticket a Gastos</b>. Aparece el aviso "✓ Ticket agregado".</li>
+                <li>Si el N° de comprobante ya estaba cargado, la app te avisa y te pregunta si lo querés cargar igual.</li>
+                <li>Los tickets se agrupan por categoría y cada grupo tiene su fila <b>TOTAL DE …</b>.</li>
+            </ul></div></details>
+
+            <details><summary>📎 Solo foto (autorización / mail)</summary><div class="ay-txt"><ul>
+                <li>Sirve para adjuntar la foto de un mail o una autorización sin cargar datos.</li>
+                <li>Tocá <b>Solo foto (autorización / mail)</b>, sacá o elegí la foto y tocá <b>Adjuntar Imagen</b>.</li>
+                <li>La imagen va al anexo y no suma importes. Después la app vuelve sola a <b>Ticket / comprobante</b>.</li>
+                <li>Ejemplo: para una factura de cochera, cargá el ticket con sus datos y después adjuntá con "Solo foto" el mail de autorización.</li>
+            </ul></div></details>
+
+            <details><summary>📷 Fotos</summary><div class="ay-txt"><ul>
+                <li><b>📷 Cámara:</b> abre la cámara dentro de la app. Apuntá al ticket, tocá <b>Tomar foto</b>, recortá y tocá <b>Cortar y Guardar</b>.</li>
+                <li><b>🖼️ Galería:</b> elegí una foto que ya tengas guardada. Funciona también con fotos grandes (12 megapíxeles o más).</li>
+                <li>Si la app pide permiso para usar la cámara, aceptalo. Si te avisa que no tiene permiso, habilitalo en la configuración del navegador, o usá el botón <b>Usar la cámara del teléfono</b> que aparece, o la Galería.</li>
+                <li>Al recortar, dejá solo el ticket, derecho y legible.</li>
+                <li>Si la foto salió mal, tocá la <b>X</b> al lado de "Foto recortada y lista" y sacala de nuevo antes de agregar el ticket.</li>
+            </ul></div></details>
+
+            <details><summary>✏️ Revisar y corregir</summary><div class="ay-txt"><ul>
+                <li>En <b>Ver rendición</b>, tocá una fila de ticket: se abre un menú con <b>📷 Ver foto</b>, <b>✏️ Editar</b> y <b>🗑️ Eliminar</b>.</li>
+                <li><b>Editar:</b> se abre el formulario con los datos cargados. Cambiá lo que necesites y tocá <b>Guardar cambios</b>, o <b>Cancelar edición</b> para dejar todo como estaba.</li>
+                <li><b>Eliminar</b> te pide confirmación. También podés usar la <b>X</b> roja de la fila.</li>
+                <li>Tocá una foto del anexo para verla en grande.</li>
+            </ul></div></details>
+
+            <details><summary>📄 Generar el PDF</summary><div class="ay-txt"><ul>
+                <li><b>🖨 PDF:</b> abre la impresión del teléfono; elegí <b>Guardar como PDF</b>. Es la mejor calidad (el texto se puede seleccionar).</li>
+                <li><b>📤 Compartir:</b> arma el PDF y te deja mandarlo por WhatsApp, mail u otra app. Tarda unos segundos; cuando aparezca <b>PDF listo</b>, tocá <b>Compartir</b>. Este PDF está hecho con imágenes de las hojas, por eso el texto no se puede seleccionar.</li>
+                <li>El PDF tiene la carátula, el detalle de gastos y el anexo con las fotos.</li>
+                <li>Abajo de todo siempre ves la cantidad de comprobantes y el total.</li>
+            </ul></div></details>
+
+            <details><summary>💾 Copia de seguridad</summary><div class="ay-txt"><ul>
+                <li><b>Exportar copia:</b> baja un archivo con la rendición y sus fotos. Guardalo o mandalo por WhatsApp o Drive (puede pesar varios MB).</li>
+                <li><b>Importar copia:</b> elegí ese archivo para recuperar la rendición, por ejemplo en otro celular. Reemplaza la rendición actual y te pide confirmación antes.</li>
+                <li><b>Reiniciar rendición:</b> borra los comprobantes para empezar una nueva. El encabezado se conserva. Conviene exportar una copia antes.</li>
+            </ul></div></details>
+
+            <details><summary>📲 Instalar y actualizar la app</summary><div class="ay-txt"><ul>
+                <li><b>Instalar:</b> en Chrome, menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. En iPhone: botón Compartir → <b>Agregar a inicio</b>.</li>
+                <li><b>Sin señal:</b> una vez instalada, la app abre igual y podés cargar tickets.</li>
+                <li><b>Actualizar:</b> las versiones nuevas llegan solas al abrir la app con señal. Si no ves los cambios, cerrá la app del todo (sacala de las apps recientes) y abrila de nuevo, a veces hace falta repetirlo.</li>
+                <li>Para saber qué versión tenés, mirá debajo del título o en <b>Acerca de</b>.</li>
+            </ul></div></details>
+
+            <details><summary>🛟 Problemas frecuentes</summary><div class="ay-txt"><ul>
+                <li><b>"Memoria insuficiente" al sacar una foto:</b> usá el botón <b>📷 Cámara</b> de la app o <b>🖼️ Galería</b>, no la cámara del teléfono.</li>
+                <li><b>No me deja agregar el ticket:</b> revisá que estén completos todos los campos y que el importe sea un número.</li>
+                <li><b>Cambié de celular o se borraron los datos:</b> importá una copia de seguridad.</li>
+                <li><b>Aviso de almacenamiento lleno:</b> generá el PDF, exportá una copia y reiniciá la rendición.</li>
+                <li><b>No aparecen las funciones nuevas:</b> mirá el tema <b>Instalar y actualizar la app</b>.</li>
+                <li><b>Compartir no abre WhatsApp:</b> usá <b>Descargar</b> y mandá el archivo desde tu app de mensajes, o usá <b>🖨 PDF</b>.</li>
+            </ul></div></details>
+
+            <details><summary>ℹ️ Acerca de</summary><div class="ay-txt ay-acerca">
+                <div class="ay-grande">Rendición de Fondo Fijo - Directv</div>
+                <div>Desarrollada por <b>Bola8Soluciones</b></div>
+                <div style="margin-top:8px;"><b id="ayuda-version"></b></div>
+                <div style="margin-top:8px; font-size:12.5px; opacity:.8;">Uso interno del equipo.</div>
+            </div></details>
         </div>
     </div>
 
@@ -1496,6 +1622,27 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
         }
+
+        // ---------- VERSIÓN DE LA APP ----------
+        // >>> Cada vez que se modifique algo, cambiar la fecha de actualización (y el número si corresponde).
+        const VERSION_APP = 'V2.0';
+        const FECHA_ACTUALIZACION = '30/11/2026';
+        function textoVersion() { return `${VERSION_APP} - Actualización ${FECHA_ACTUALIZACION}`; }
+
+        function abrirAyuda() {
+            document.getElementById('ayudaModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            const c = document.querySelector('#ayudaModal .ayuda-cuerpo'); if (c) c.scrollTop = 0;
+        }
+        function cerrarAyuda() {
+            document.getElementById('ayudaModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ayudaModal').style.display === 'flex') cerrarAyuda(); });
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('ver-linea').textContent = textoVersion();
+            document.getElementById('ayuda-version').textContent = textoVersion();
+        });
 
         function eliminarTicket(index) {
             const t = tickets[index];
