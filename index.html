@@ -761,6 +761,7 @@
                 <li>Sacá o elegí la foto (mirá el tema <b>Fotos</b>) y tocá <b>+ Agregar Ticket a Gastos</b>. Aparece el aviso "✓ Ticket agregado".</li>
                 <li>Si el N° de comprobante ya estaba cargado, la app te avisa y te pregunta si lo querés cargar igual.</li>
                 <li>Los tickets se agrupan por categoría y cada grupo tiene su fila <b>TOTAL DE …</b>.</li>
+                <li>Dentro de cada concepto, los tickets se ordenan solos por fecha (del más antiguo al más nuevo), aunque los hayas cargado en otro orden. Si dos tienen la misma fecha, quedan en el orden en que los cargaste.</li>
             </ul></div></details>
 
             <details><summary>📎 Solo foto (autorización / mail)</summary><div class="ay-txt"><ul>
@@ -1626,7 +1627,7 @@
         // ---------- VERSIÓN DE LA APP ----------
         // >>> Cada vez que se modifique algo, cambiar la fecha de actualización (y el número si corresponde).
         const VERSION_APP = 'V2.0';
-        const FECHA_ACTUALIZACION = '30/11/2026';
+        const FECHA_ACTUALIZACION = '02/12/2026';
         function textoVersion() { return `${VERSION_APP} - Actualización ${FECHA_ACTUALIZACION}`; }
 
         function abrirAyuda() {
@@ -1797,7 +1798,10 @@
             let nOrden = 0;
             Object.keys(resumenCat).forEach((cat, iCat) => {
                 const refCat = iCat + 1; // mismo Ref. # que la carátula (hoja 1)
-                comprobantes.filter(t => String(t.categoria) === cat).forEach(t => {
+                // Dentro de cada concepto, los tickets se ordenan por fecha (del más viejo al más nuevo); con igual fecha, queda el orden de carga
+                comprobantes.filter(t => String(t.categoria) === cat)
+                    .sort((a, b) => String(a.fecha || '9999-99-99').localeCompare(String(b.fecha || '9999-99-99')))
+                    .forEach(t => {
                     nOrden++;
                     filasDet.push({tipo: 'ticket', t: t, orden: nOrden, ref: refCat});
                 });
