@@ -413,6 +413,8 @@
         .no-print *, #camModal *, #cropModal *, .toast { font-family: var(--fuente-ui) !important; }
         .no-print h2 { letter-spacing: 0.2px; }
         .pill { white-space: nowrap; padding: 12px 10px; }
+        .pill-badge { margin-left: 7px; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: #002f6c; color: #ffffff; font-size: 12px; font-weight: 800; line-height: 1.5; text-align: center; vertical-align: 1px; }
+        .pill.active .pill-badge { background: #ffffff; color: #002f6c; }
         .acciones-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         .mas-opciones { margin-top: 18px; border: 1px solid #d5dde5; border-radius: 10px; background: #f8fafc; }
         .mas-opciones summary { padding: 12px 14px; font-size: 14px; font-weight: 700; color: #44505b; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
@@ -514,6 +516,8 @@
             .resumen-fijo { background: #232b35; border-color: #3a4654; color: #d3dae1; }
             .resumen-fijo b { color: #9ec0ff; }
             .mas-opciones { background: #1c222a; border-color: #3a4654; }
+            .pill-badge { background: #4f7fd1; color: #ffffff; }
+            .pill.active .pill-badge { background: #ffffff; color: #1a2b4d; }
             .mas-opciones summary { color: #d3dae1; }
             .res-lbl { color: #8f9ba6; }
             .res-val { color: #e6eaee; }
@@ -679,7 +683,7 @@
         <!-- PASTILLAS -->
         <div class="tabs">
             <button type="button" id="pill-carga" class="pill" onclick="cambiarTab('carga')">🧾 Cargar tickets</button>
-            <button type="button" id="pill-vista" class="pill" onclick="cambiarTab('vista')">📄 Ver rendición</button>
+            <button type="button" id="pill-vista" class="pill" onclick="cambiarTab('vista')">📄 Ver rendición<span id="pill-badge" class="pill-badge" style="display:none"></span></button>
         </div>
 
         <!-- PASTILLA 1: CARGA DE TICKETS -->
@@ -1781,6 +1785,7 @@
             // Filtrar solo comprobantes contables para resumen
             const comprobantes = tickets.filter(t => t.tipo === 'ticket');
             { const n = comprobantes.length, extra = tickets.length - n;
+              { const bd = document.getElementById('pill-badge'); bd.textContent = n; bd.style.display = n ? 'inline-block' : 'none'; }
               document.getElementById('cant-lbl').textContent = `${n} comprobante${n === 1 ? '' : 's'}` + (extra ? ` · ${extra} adjunto${extra === 1 ? '' : 's'}` : ''); }
 
             // HOJA 1: CARÁTULA (Agrupar por Cuenta / Categoría)
