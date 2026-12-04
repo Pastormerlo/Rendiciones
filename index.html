@@ -377,6 +377,7 @@
             font-size: 13px;
             font-family: Arial, sans-serif;
             cursor: pointer;
+            white-space: nowrap;
         }
         .seg.active { border-color: #002f6c; background: #e3ebf7; color: #002f6c; }
         #form-ticket.solo-foto .grid-2 { grid-template-columns: 1fr; }
@@ -679,8 +680,8 @@
         <h3>Cargar Ticket / Comprobante de Gasto</h3>
 
         <div class="seg-tipo" id="seg-tipo">
-            <button type="button" id="seg-ticket" class="seg active" onclick="cambiarTipoCarga('ticket')">🧾 Ticket / comprobante</button>
-            <button type="button" id="seg-aut" class="seg" onclick="cambiarTipoCarga('aut')">📎 Solo foto (autorización / mail)</button>
+            <button type="button" id="seg-ticket" class="seg active" onclick="cambiarTipoCarga('ticket')" title="Ticket / comprobante de gasto">🧾 Ticket</button>
+            <button type="button" id="seg-aut" class="seg" onclick="cambiarTipoCarga('aut')" title="Solo foto (autorización / mail)">📎 Solo foto</button>
         </div>
 
         <div id="aviso-edicion" class="aviso-edicion"><span>✏️ Editando el comprobante N° <b id="edit-num"></b></span><button type="button" onclick="cancelarEdicion()">Cancelar edición</button></div>
@@ -787,7 +788,7 @@
 
             <details><summary>📎 Solo foto (autorización / mail)</summary><div class="ay-txt"><ul>
                 <li>Sirve para adjuntar la foto de un mail o una autorización sin cargar datos.</li>
-                <li>Tocá <b>Solo foto (autorización / mail)</b>, sacá o elegí la foto y tocá <b>Adjuntar Imagen</b>.</li>
+                <li>Tocá <b>📎 Solo foto</b>, sacá o elegí la foto y tocá <b>Adjuntar Imagen</b>.</li>
                 <li>La imagen va al anexo y no suma importes. Después la app vuelve sola a <b>Ticket / comprobante</b>.</li>
                 <li>Ejemplo: para una factura de cochera, cargá el ticket con sus datos y después adjuntá con "Solo foto" el mail de autorización.</li>
             </ul></div></details>
