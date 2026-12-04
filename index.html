@@ -594,6 +594,15 @@
         .mas-opciones .acciones-sec { margin-top: 0; }
         .pwa-banner { margin: 0; border-radius: 12px; }
         @media screen and (max-width: 600px) { .no-print { padding: 0; } #datos-fijos, #resumen-fijo, .card-fecha, #tab-carga { padding: 14px; } .mas-opciones { padding: 0; } }
+        /* ANIMACIÓN SUAVE AL ABRIR PASTILLAS (mejora visual 9) -- para volver atrás: borrar este bloque */
+        @keyframes entraSuave { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @keyframes entraFundido { from { opacity: 0; } to { opacity: 1; } }
+        #tab-carga:not(.tab-hidden) { animation: entraSuave .22s ease-out; }
+        #tab-vista:not(.tab-hidden) { animation: entraFundido .22s ease-out; }
+        .mas-opciones[open] .acciones-sec { animation: entraFundido .2s ease-out; }
+        body.capturando #tab-carga, body.capturando #tab-vista { animation: none !important; }
+        @media (prefers-reduced-motion: reduce) { #tab-carga, #tab-vista, .mas-opciones .acciones-sec { animation: none !important; } }
+        @media print { #tab-carga, #tab-vista { animation: none !important; } }
         @media screen and (prefers-color-scheme: dark) {
             /* TARJETAS (modo oscuro) */
             #datos-fijos, .card-fecha, #tab-carga, .mas-opciones { background: #1c222a; box-shadow: 0 2px 12px rgba(0,0,0,0.55); }
