@@ -413,7 +413,13 @@
         .no-print *, #camModal *, #cropModal *, .toast { font-family: var(--fuente-ui) !important; }
         .no-print h2 { letter-spacing: 0.2px; }
         .pill { white-space: nowrap; padding: 12px 10px; }
-        .acciones-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+        .acciones-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .mas-opciones { margin-top: 18px; border: 1px solid #d5dde5; border-radius: 10px; background: #f8fafc; }
+        .mas-opciones summary { padding: 12px 14px; font-size: 14px; font-weight: 700; color: #44505b; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+        .mas-opciones summary::-webkit-details-marker { display: none; }
+        .mas-opciones summary::after { content: '▾'; color: #6b7680; transition: transform .15s; }
+        .mas-opciones[open] summary::after { transform: rotate(180deg); }
+        .mas-opciones .acciones-sec { padding: 0 10px 10px; }
         .link-sec, .btn-reset {
             background: #ffffff; color: #002f6c; border: 1px solid #c9d1d9; border-radius: 8px;
             padding: 10px 8px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: none;
@@ -507,6 +513,8 @@
             .seg.active { background: #22385c; color: #bcd3ff; border-color: #6a9bff; }
             .resumen-fijo { background: #232b35; border-color: #3a4654; color: #d3dae1; }
             .resumen-fijo b { color: #9ec0ff; }
+            .mas-opciones { background: #1c222a; border-color: #3a4654; }
+            .mas-opciones summary { color: #d3dae1; }
             .res-lbl { color: #8f9ba6; }
             .res-val { color: #e6eaee; }
             .img-selector-box { background: #232b35; border-color: #3a4654; }
@@ -739,12 +747,14 @@
         </div><!-- /tab-carga -->
 
         <div id="barra-acciones" class="tab-hidden">
+        <details class="mas-opciones" id="mas-opciones"><summary>⚙️ Más opciones</summary>
         <div class="acciones-sec">
             <button type="button" class="link-sec" onclick="exportarCopia()" title="Guarda un archivo con la rendición y sus fotos">💾 Exportar copia</button>
             <button type="button" class="link-sec" onclick="document.getElementById('input-importar').click()" title="Restaura una copia guardada">📥 Importar copia</button>
             <button type="button" onclick="cerrarYReiniciar()" class="btn-reset">🗑️ Reiniciar rendición</button>
             <input type="file" id="input-importar" accept=".json,application/json" style="display:none" onchange="importarCopia(this)">
         </div>
+        </details>
         <div class="barra-fija">
             <div class="barra-fija-int">
                 <div class="bf-info"><span id="cant-lbl">0 comprobantes</span><span id="tot-lbl">$ 0,00</span></div>
@@ -816,6 +826,7 @@
             </ul></div></details>
 
             <details><summary>💾 Copia de seguridad</summary><div class="ay-txt"><ul>
+                <li>Estas opciones están al pie de la pantalla, dentro de <b>⚙️ Más opciones</b>. Tocalo para desplegarlas.</li>
                 <li><b>Exportar copia:</b> baja un archivo con la rendición y sus fotos. Guardalo o mandalo por WhatsApp o Drive (puede pesar varios MB).</li>
                 <li><b>Importar copia:</b> elegí ese archivo para recuperar la rendición, por ejemplo en otro celular. Reemplaza la rendición actual y te pide confirmación antes.</li>
                 <li><b>Reiniciar rendición:</b> borra los comprobantes para empezar una nueva. El encabezado se conserva. Conviene exportar una copia antes.</li>
