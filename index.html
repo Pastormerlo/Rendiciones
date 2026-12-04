@@ -603,6 +603,13 @@
         body.capturando #tab-carga, body.capturando #tab-vista { animation: none !important; }
         @media (prefers-reduced-motion: reduce) { #tab-carga, #tab-vista, .mas-opciones .acciones-sec { animation: none !important; } }
         @media print { #tab-carga, #tab-vista { animation: none !important; } }
+        /* BOTÓN AMPLIAR HOJA (mejora visual 10) -- para volver atrás: borrar este bloque, la barra-zoom del HTML y alternarZoom() */
+        .barra-zoom { display: flex; justify-content: flex-end; margin: 0 0 8px 0; }
+        #tab-vista.vacio .barra-zoom { display: none !important; }
+        .barra-zoom button { padding: 8px 16px; border-radius: 20px; border: 2px solid #002f6c; background: #ffffff; color: #002f6c; font-weight: 800; font-size: 13.5px; cursor: pointer; font-family: var(--fuente-ui); }
+        body.capturando .barra-zoom { display: none !important; }
+        @media print { .barra-zoom { display: none !important; } }
+        @media screen and (prefers-color-scheme: dark) { .barra-zoom button { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; } }
         @media screen and (prefers-color-scheme: dark) {
             /* TARJETAS (modo oscuro) */
             #datos-fijos, .card-fecha, #tab-carga, .mas-opciones { background: #1c222a; box-shadow: 0 2px 12px rgba(0,0,0,0.55); }
@@ -959,6 +966,7 @@
         <div class="av-texto">Cuando agregues el primer ticket, acá vas a ver la rendición lista para compartir.</div>
         <button type="button" class="av-btn" onclick="cambiarTab('carga')">🧾 Ir a Cargar tickets</button>
     </div>
+    <div id="barra-zoom" class="barra-zoom"><button type="button" id="btn-zoom" onclick="alternarZoom()">🔍 Ampliar</button></div>
     <!-- ENVOLTORIO DE IMPRESIÓN -->
     <div class="page-wrapper">
         <!-- HOJA 1: CARÁTULA DTV -->
@@ -1400,8 +1408,19 @@
             if (cont.classList.contains('tab-hidden')) return;
             const A4_PX = 794; // 210mm a 96dpi
             const disponible = cont.clientWidth;
-            const esc = disponible > 0 ? Math.min(1, disponible / A4_PX) : 1;
+            const ajuste = disponible > 0 ? Math.min(1, disponible / A4_PX) : 1;
+            const hayZoom = ajuste < 0.98; // si la hoja ya entra a tamaño real, no hace falta ampliar
+            if (!hayZoom) vistaAmpliada = false;
+            const esc = vistaAmpliada ? 1 : ajuste;
             document.documentElement.style.setProperty('--escala', esc.toFixed(4));
+            const bz = document.getElementById('barra-zoom');
+            if (bz) { bz.style.display = hayZoom ? '' : 'none'; document.getElementById('btn-zoom').textContent = vistaAmpliada ? '🔍 Ajustar' : '🔍 Ampliar'; }
+        }
+        let vistaAmpliada = false; // ampliación solo en pantalla: el PDF y la impresión no la usan
+        function alternarZoom() {
+            vistaAmpliada = !vistaAmpliada;
+            ajustarVista();
+            const w = document.querySelector('#tab-vista .page-wrapper'); if (w) w.scrollLeft = 0;
         }
         window.addEventListener('resize', ajustarVista);
 
