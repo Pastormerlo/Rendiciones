@@ -569,6 +569,24 @@
         @media screen and (max-width: 600px) { .app-bar { margin: -8px -8px 10px -8px; padding: 9px 12px; } }
         @media screen and (max-width: 380px) { .app-bar h2 { font-size: 15px; } }
         @media print { .app-bar { display: none !important; } }
+        /* ESTADO VACÍO (mejora visual 7) */
+        .aviso-vacio { display: none; max-width: 420px; margin: 18px auto; padding: 26px 20px; text-align: center; background: #ffffff; border: 1px dashed #b5bcc4; border-radius: 12px; }
+        #tab-vista.vacio .aviso-vacio { display: block; }
+        #tab-vista.vacio .page-wrapper { display: none; }
+        body.capturando #tab-vista.vacio .page-wrapper { display: block !important; }
+        body.capturando .aviso-vacio { display: none !important; }
+        .av-icono { font-size: 34px; margin-bottom: 6px; }
+        .av-titulo { font-size: 16px; font-weight: 800; color: #002f6c; margin-bottom: 6px; }
+        .av-texto { font-size: 13.5px; color: #5b6670; line-height: 1.5; margin-bottom: 14px; }
+        .av-btn { padding: 11px 18px; border-radius: 22px; border: 2px solid #002f6c; background: #ffffff; color: #002f6c; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .aviso-vacio, .aviso-vacio * { font-family: var(--fuente-ui) !important; }
+        @media print { .aviso-vacio { display: none !important; } #tab-vista.vacio .page-wrapper { display: block !important; } }
+        @media screen and (prefers-color-scheme: dark) {
+            .aviso-vacio { background: #1c222a; border-color: #4a5664; }
+            .av-titulo { color: #9ec0ff; }
+            .av-texto { color: #aeb8c2; }
+            .av-btn { background: #1c222a; color: #9ec0ff; border-color: #4f7fd1; }
+        }
         body.capturando .app-bar { display: none !important; }
         .app-bar, .app-bar * { font-family: var(--fuente-ui) !important; }
         #ayudaModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f3f6f9; z-index: 9400; flex-direction: column; }
@@ -908,6 +926,12 @@
 
     <!-- PASTILLA 2: IR VIENDO RENDICIÓN -->
     <div id="tab-vista" class="tab-hidden">
+    <div id="aviso-vacio" class="aviso-vacio">
+        <div class="av-icono">🧾</div>
+        <div class="av-titulo">Todavía no cargaste comprobantes</div>
+        <div class="av-texto">Cuando agregues el primer ticket, acá vas a ver la rendición lista para compartir.</div>
+        <button type="button" class="av-btn" onclick="cambiarTab('carga')">🧾 Ir a Cargar tickets</button>
+    </div>
     <!-- ENVOLTORIO DE IMPRESIÓN -->
     <div class="page-wrapper">
         <!-- HOJA 1: CARÁTULA DTV -->
@@ -1784,6 +1808,7 @@
 
             // Filtrar solo comprobantes contables para resumen
             const comprobantes = tickets.filter(t => t.tipo === 'ticket');
+            document.getElementById('tab-vista').classList.toggle('vacio', tickets.length === 0);
             { const n = comprobantes.length, extra = tickets.length - n;
               { const bd = document.getElementById('pill-badge'); bd.textContent = n; bd.style.display = n ? 'inline-block' : 'none'; }
               document.getElementById('cant-lbl').textContent = `${n} comprobante${n === 1 ? '' : 's'}` + (extra ? ` · ${extra} adjunto${extra === 1 ? '' : 's'}` : ''); }
