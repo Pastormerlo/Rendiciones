@@ -454,7 +454,8 @@
             background: #ffffff; color: #002f6c; border: 2px solid #002f6c; border-radius: 6px; padding: 11px 12px;
             font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
         }
-        .barra-fija .btn-primary { padding: 13px 14px; }
+        .barra-fija .btn-primary { padding: 14px 22px; font-size: 15px; }
+        .pdf-caja .pdf-imprimir { background: transparent; color: #5b6670; font-weight: 600; font-size: 13px; text-decoration: underline; margin-top: 4px; padding: 10px; }
         #accionesTicket, #visorModal, #pdfOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
         #accionesTicket { background: rgba(0,0,0,0.55); z-index: 9000; align-items: flex-end; justify-content: center; }
         .acc-hoja { background: #ffffff; width: 100%; max-width: 520px; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,0.3); }
@@ -726,7 +727,7 @@
         <div class="barra-fija">
             <div class="barra-fija-int">
                 <div class="bf-info"><span id="cant-lbl">0 comprobantes</span><span id="tot-lbl">$ 0,00</span></div>
-                <div class="bf-botones"><button type="button" class="btn-share" onclick="compartirPDF()">📤 Compartir</button><button type="button" onclick="window.print()" class="btn-primary">🖨 PDF</button></div>
+                <div class="bf-botones"><button type="button" id="btn-compartir" class="btn-primary" onclick="compartirPDF()">📤 Compartir PDF</button></div>
             </div>
         </div>
         </div>
@@ -787,8 +788,8 @@
             </ul></div></details>
 
             <details><summary>📄 Generar el PDF</summary><div class="ay-txt"><ul>
-                <li><b>🖨 PDF:</b> abre la impresión del teléfono; elegí <b>Guardar como PDF</b>. Es la mejor calidad (el texto se puede seleccionar).</li>
-                <li><b>📤 Compartir:</b> arma el PDF y te deja mandarlo por WhatsApp, mail u otra app. Tarda unos segundos; cuando aparezca <b>PDF listo</b>, tocá <b>Compartir</b>. Este PDF está hecho con imágenes de las hojas, por eso el texto no se puede seleccionar.</li>
+                <li><b>📤 Compartir PDF:</b> tocá el botón de abajo. La app arma el PDF (tarda unos segundos) y cuando aparece <b>PDF listo</b> podés <b>Compartir</b> (WhatsApp, mail u otra app) o <b>Descargar</b>. Este PDF está hecho con imágenes de las hojas, por eso el texto no se puede seleccionar.</li>
+                <li>En esa misma ventana hay un enlace <b>🖨 Imprimir</b>: abre la impresión del teléfono (elegí <b>Guardar como PDF</b>) y genera la versión con texto seleccionable. Sirve también como respaldo si Compartir no funciona.</li>
                 <li>El PDF tiene la carátula, el detalle de gastos y el anexo con las fotos.</li>
                 <li>Abajo de todo siempre ves la cantidad de comprobantes y el total.</li>
             </ul></div></details>
@@ -812,7 +813,7 @@
                 <li><b>Cambié de celular o se borraron los datos:</b> importá una copia de seguridad.</li>
                 <li><b>Aviso de almacenamiento lleno:</b> generá el PDF, exportá una copia y reiniciá la rendición.</li>
                 <li><b>No aparecen las funciones nuevas:</b> mirá el tema <b>Instalar y actualizar la app</b>.</li>
-                <li><b>Compartir no abre WhatsApp:</b> usá <b>Descargar</b> y mandá el archivo desde tu app de mensajes, o usá <b>🖨 PDF</b>.</li>
+                <li><b>Compartir no abre WhatsApp:</b> usá <b>Descargar</b> y mandá el archivo desde tu app de mensajes, o usá <b>🖨 Imprimir</b> en la ventana de PDF listo.</li>
             </ul></div></details>
 
             <details><summary>ℹ️ Acerca de</summary><div class="ay-txt ay-acerca">
@@ -851,6 +852,7 @@
                 <div class="pdf-sub" id="pdf-info"></div>
                 <button type="button" class="pdf-compartir" onclick="compartirArchivoPDF()">📤 Compartir (WhatsApp, mail…)</button>
                 <button type="button" class="pdf-descargar" onclick="descargarArchivoPDF()">⬇️ Descargar</button>
+                <button type="button" class="pdf-imprimir" onclick="imprimirDesdeOverlay()">🖨 Imprimir (versión con texto)</button>
                 <button type="button" class="pdf-cerrar" onclick="cerrarPdfOverlay()">Cerrar</button>
             </div>
         </div>
@@ -1559,6 +1561,7 @@
             document.getElementById('pdf-trabajando').style.display = listo ? 'none' : 'block';
             document.getElementById('pdf-listo').style.display = listo ? 'block' : 'none';
         }
+        function imprimirDesdeOverlay() { cerrarPdfOverlay(); setTimeout(() => window.print(), 150); }
         function cerrarPdfOverlay() { document.getElementById('pdfOverlay').style.display = 'none'; archivoPDF = null; }
         const pausa = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1570,6 +1573,7 @@
             mostrarPdfOverlay(false);
             const vista = document.getElementById('tab-vista');
             const estabaOculta = vista.classList.contains('tab-hidden');
+            let fallo = false;
             try {
                 await cargarLibsPdf();
                 document.body.classList.add('capturando');
@@ -1595,12 +1599,13 @@
             } catch (e) {
                 console.error('Error al generar el PDF:', e);
                 cerrarPdfOverlay();
-                alert('No se pudo generar el PDF para compartir. Probá con "🖨 PDF" (imprimir / guardar como PDF).');
+                fallo = true;
             } finally {
                 document.body.classList.remove('capturando');
                 if (estabaOculta) vista.classList.add('tab-hidden');
                 ajustarVista();
             }
+            if (fallo && confirm('No se pudo generar el PDF para compartir.\n\n¿Querés imprimir / guardar como PDF directamente?')) setTimeout(() => window.print(), 150);
         }
         async function compartirArchivoPDF() {
             if (!archivoPDF) return;
@@ -1627,7 +1632,7 @@
         // ---------- VERSIÓN DE LA APP ----------
         // >>> Cada vez que se modifique algo, cambiar la fecha de actualización (y el número si corresponde).
         const VERSION_APP = 'V2.0';
-        const FECHA_ACTUALIZACION = '02/12/2026';
+        const FECHA_ACTUALIZACION = '04/12/2026';
         function textoVersion() { return `${VERSION_APP} - Actualización ${FECHA_ACTUALIZACION}`; }
 
         function abrirAyuda() {
