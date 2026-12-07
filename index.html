@@ -37,6 +37,8 @@
             justify-content: space-between;
             box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
+        .ios-aviso { background: #002f6c; color: #fff; padding: 11px 14px; border-radius: 12px; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.45; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .ios-aviso button { flex-shrink: 0; background: #ffffff; color: #002f6c; border: none; padding: 8px 12px; border-radius: 16px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
         .pwa-banner button {
             background: #28a745;
             color: #fff;
@@ -677,6 +679,11 @@
 
     <!-- INTERFAZ DE CARGA -->
     <div class="no-print">
+        <!-- AVISO PARA IPHONE: cómo agregar la app a la pantalla de inicio (solo se ve en Safari/iOS, fuera de la app instalada) -->
+        <div id="ios-aviso" class="ios-aviso" style="display: none;">
+            <div class="ios-txt">📲 <b>Usala como app:</b> en Safari tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️) y elegí <b>Añadir a pantalla de inicio</b>. Así se abre a pantalla completa.</div>
+            <button type="button" onclick="cerrarAvisoIOS()">Entendido</button>
+        </div>
         <!-- BANNER DE INSTALACIÓN -->
         <div id="pwa-install-banner" class="pwa-banner" style="display: none;">
             <span>📲 Podés agregar esta app a tu pantalla de inicio.</span>
@@ -1163,6 +1170,18 @@
                 navigator.serviceWorker.register('sw.js').catch(err => console.warn('No se pudo registrar el service worker:', err));
             });
         }
+
+        // Aviso de instalación para iPhone/iPad (Safari no ofrece botón de instalar)
+        function cerrarAvisoIOS() {
+            document.getElementById('ios-aviso').style.display = 'none';
+            try { localStorage.setItem('dtv_aviso_ios_ok', '1'); } catch (e) {}
+        }
+        (function () {
+            const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const comoApp = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            let visto = false; try { visto = localStorage.getItem('dtv_aviso_ios_ok') === '1'; } catch (e) {}
+            if (esIOS && !comoApp && !visto) document.getElementById('ios-aviso').style.display = 'flex';
+        })();
 
         // Soporte PWA
         window.addEventListener('beforeinstallprompt', (e) => {
